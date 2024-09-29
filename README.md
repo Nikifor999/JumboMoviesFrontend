@@ -70,21 +70,6 @@ Once the application is running, you can:
 
 In progress ...
 
-JumbooMoviesFrontend/
-├── public/
-│   ├── index.html
-│   └── favicon.ico
-├── src/
-│   ├── components/        # Reusable components
-│   ├── pages/            # Page components for routing
-│   ├── redux/            # Redux store and actions
-│   ├── styles/           # Global styles and theme
-│   ├── utils/            # Utility functions
-│   └── App.js            # Main application component
-├── package.json           # Project metadata and dependencies
-└── README.md              # Project documentation
-
-
 ▎Contributing
 
 Contributions are welcome! If you would like to contribute, please follow these steps:
