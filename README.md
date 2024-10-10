@@ -1,5 +1,7 @@
 # JumbooMoviesFrontend
 
+figma refernce - https://www.figma.com/design/0ZzI7Rf5J6tyrlB8s2YyA5/Jumboo-Movies?node-id=0-1&node-type=canvas&t=IghPChApMvKN8Jgy-0
+
 This repository contains ReadMe file for frontend part of JumbooMovies project.
 
 ▎Film Review Site - Frontend README
