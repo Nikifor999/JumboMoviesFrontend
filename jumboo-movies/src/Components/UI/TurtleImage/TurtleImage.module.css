@@ -1,0 +1,9 @@
+.imgStyle {
+    max-width: 200px;
+    height: auto;
+    margin: auto;
+    display: block;
+
+    margin-bottom: 20px;
+    opacity: 3;
+};

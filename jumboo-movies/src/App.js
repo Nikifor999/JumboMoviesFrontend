@@ -1,20 +1,16 @@
 // src/App.js
 import React from 'react';
-import Login from './Login';
+import LoginForm from './Components/LoginForm';
+import Class from './styles/App.module.css'
 
 const App = () => {
   return (
-    <div style={body}>
-      <Login />
+    <div className={Class.body}>
+      <LoginForm />
     </div>
   );
 };
 
 export default App;
 
-const body = {
-  backgroundColor: '#0a49a3',
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center'
-}
+
