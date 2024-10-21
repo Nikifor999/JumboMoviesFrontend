@@ -42,6 +42,7 @@
     right: 0;
     top: 0;
     padding: 15px;
+
     position: absolute;
 }
 
@@ -49,4 +50,12 @@
     text-decoration: underline;
 }
 
+.errorLabel {
+    color: #FF48D7;
+    font: 1.2rem "Fira Sans", sans-serif;
+    font-size: 20px;
+    width: 100%;
+    padding: 0px;
+    margin-bottom: 5px;
+}
 /* Jumboo Movies */

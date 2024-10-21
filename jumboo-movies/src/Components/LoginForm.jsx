@@ -30,16 +30,19 @@ const LoginForm = () => {
 
   const handlePass = (e) => {
     setPass(e.target.value)
+    setError('');
   }
 
   const handleUserName = (e) => {
     setUserName(e.target.value)
+    setError('');
   }
 
   return (
     <div className={Class.windowForm}>
       <h1 className={Class.label}>Jumboo Movies</h1>
       <TurtleImage />
+      {error && <h4 className={Class.errorLabel}>{error}</h4>}
       <form className={Class.loginForm}>
         <UserNameInput value={userName} onChange={handleUserName} type='text' placeholder='Username' />
         <PasswordInput value={pass} onChange={handlePass} type='password' placeholder='Password' />
