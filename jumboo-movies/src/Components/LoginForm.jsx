@@ -46,7 +46,7 @@ const LoginForm = () => {
       <form className={Class.loginForm}>
         <UserNameInput value={userName} onChange={handleUserName} type='text' placeholder='Username' />
         <PasswordInput value={pass} onChange={handlePass} type='password' placeholder='Password' />
-        <LoginButton onClick={handleSubmit} />
+        <LoginButton onClick={handleSubmit} >Login</LoginButton>
       </form>
       <div className={Class.parent}>
         <ForgotPass>Forgot Password?</ForgotPass>

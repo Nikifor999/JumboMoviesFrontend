@@ -4,7 +4,7 @@ import cl from './LoginButton.module.css'
 const LoginButton = ({...props}) => {
   return (
     <div>
-    <button className={cl.button} {...props}>Login</button>
+    <button className={cl.button} {...props}>{props.children}</button>
     </div>
   )
 }
