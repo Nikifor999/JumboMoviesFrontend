@@ -5,6 +5,7 @@ import LoginForm from './LoginForm'
 import Login from '../pages/Login'
 import SignUp from '../pages/SignUp'
 import ResetPass from '../pages/ResetPass'
+import Profile from '../pages/Profile'
 
 const AppRouter = () => {
     return (
@@ -13,6 +14,7 @@ const AppRouter = () => {
             <Route path="/log-in" element={<Login/>} />
             <Route path="/sign-up" element={<SignUp />} />
             <Route path="/reset-pass" element={<ResetPass />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<Error />} />
         </Routes>
     )

@@ -5,12 +5,13 @@ import PasswordInput from './UI/PasswordInput/PasswordInput'
 import LoginButton from './UI/LoginButton/LoginButton'
 import Class from '../styles/LoginForm.module.css'
 import ForgotPass from './UI/ForgotPass/ForgotPass'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const LoginForm = () => {
   const [pass, setPass] = useState('')
   const [userName, setUserName] = useState('')
   const [error, setError] = useState('');
+  const navigate = useNavigate()
 
 
   const handleSubmit = (e) => {
@@ -23,9 +24,17 @@ const LoginForm = () => {
 
     console.log('Name:', userName);
     console.log('Password:', pass);
-    setUserName('');
-    setPass('');
-    setError('');
+
+    if (pass === userName) {
+      // navigate('/profile')
+      window.location.href = 'https://about.netflix.com/ru';
+      return
+    }
+    else {
+      setUserName('');
+      setPass('');
+      setError('invalid credentials');
+    }
   };
 
   const handlePass = (e) => {
