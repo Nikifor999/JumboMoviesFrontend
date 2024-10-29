@@ -1,0 +1,44 @@
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #333; /* Dark background */
+    padding: 10px 20px;
+}
+
+.navbar-title {
+    color: #fff; /* White text */
+    font-size: 24px;
+}
+
+.navbar-links {
+    display: flex;
+    gap: 15px; /* Space between links */
+}
+
+.navbar-links a {
+    color: #fff; /* White text */
+    text-decoration: none; /* Remove underline */
+    transition: color 0.3s;
+}
+
+.navbar-links a:hover {
+    color: #f39c12; /* Change color on hover */
+}
+
+.navbar-search input {
+    padding: 5px;
+    border: none;
+    border-radius: 4px;
+}
+
+.navbar-profile {
+    display: flex;
+    align-items: center;
+}
+
+.profile-image {
+    width: 40px; /* Profile image size */
+    height: 40px; /* Profile image size */
+    border-radius: 50%; /* Circle shape */
+}

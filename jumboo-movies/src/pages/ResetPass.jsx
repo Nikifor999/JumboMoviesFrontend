@@ -2,11 +2,7 @@ import React from 'react'
 
 const ResetPass = () => {
     return (
-        <div>
-            <h1>
-                Good Luck
-            </h1>
-        </div>
+        <h1>Good luck</h1>
     )
 }
 
