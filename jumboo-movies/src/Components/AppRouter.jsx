@@ -8,6 +8,7 @@ import ResetPass from '../pages/ResetPass';
 import Profile from '../pages/Profile';
 import Navbar from './Navbar';
 import Films from '../Components/Films'; // Import the Films component
+import Actors from '../Components/Actors'; // Import the Actors component
 
 const AppRouter = () => {
     return (
@@ -16,6 +17,7 @@ const AppRouter = () => {
             <Route path="/sign-up" element={<SignUp />} />
             <Route path="/reset-pass" element={<ResetPass />} />
             <Route path="/films" element={<Films />} /> {/* Add this line */}
+            <Route path="/actors" element={<Actors />} /> {/* Add this line */}
             <Route path="/" element={<Navbar />}>
                 <Route path="/profile" element={<Profile />} />
                 <Route path="*" element={<Error />} />
