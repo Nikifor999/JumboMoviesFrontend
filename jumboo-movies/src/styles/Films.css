@@ -1,18 +1,27 @@
-/* src/styles/Films.css */
-.films-page {
-    padding: 20px;
-}
-
-.films-list {
+.movies-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-gap: 20px;
+  }
+  
+  .movie-card {
     display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.film-card {
-    border: 1px solid #ddd;
-    padding: 15px;
-    border-radius: 5px;
-    width: 200px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .movie-card img {
+    max-width: 100%;
+    height: auto;
+  }
+  
+  .filters {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  
+  .filters label {
+    margin-right: 10px;
+  }
