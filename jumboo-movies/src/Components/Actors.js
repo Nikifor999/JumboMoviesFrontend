@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import '../styles/Actors.css';
 
 const Actors = () => {
     const [actors, setActors] = useState([]);
@@ -29,9 +30,9 @@ const Actors = () => {
     );
 
     return (
-        <div>
+        <div className="actors-container">
             <h1>Actors</h1>
-            <div>
+            <div className="search-container">
                 <label>Search by Name:</label>
                 <input
                     type="text"
@@ -41,16 +42,16 @@ const Actors = () => {
                 />
             </div>
 
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            <div>
+            {error && <p className="error-message">{error}</p>}
+            <div className="actors-grid">
                 {filteredActors.length === 0 ? (
                     <p>No actors found.</p>
                 ) : (
                     filteredActors.map((actor) => (
-                        <div key={actor.id}>
-                            <img src={actor.photo} alt={actor.name} />
-                            <h2>{actor.name}</h2>
-                            <p>{actor.biography}</p>
+                        <div key={actor.id} className="actor-card">
+                            <img src={actor.photo} alt={actor.name} className="actor-photo" />
+                            <h2 className="actor-name">{actor.name}</h2>
+                            <p className="actor-bio">{actor.biography}</p>
                         </div>
                     ))
                 )}
