@@ -114,7 +114,7 @@ const Films = () => {
                         <div key={movie.id} className="movie-card">
                             <img src={movie.poster} alt={movie.title} className="movie-poster" />
                             <div className="movie-info">
-                                <h2 className="movie-title">{movie.title}</h2>
+                                <h2 className="movie-title">{movie.name}</h2>
                                 <p className="movie-details">{movie.year} | {movie.rate}</p>
                                 <p className="movie-description">{movie.description}</p>
                             </div>
