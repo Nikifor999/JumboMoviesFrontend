@@ -4,6 +4,7 @@ import Cookies from 'js-cookie';
 const Profile = () => {
   const [userData, setUserData] = useState(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -15,6 +16,7 @@ const Profile = () => {
         // Proceed only if the access token is present
         if (!accessToken) {
           setError("No access token found. Please log in.");
+          setLoading(false);
           return;
         }
 
@@ -29,7 +31,15 @@ const Profile = () => {
         });
 
         if (!response.ok) {
-          throw new Error('Failed to fetch user data');
+          // Check if the token is expired or invalid
+          if (response.status === 401) {
+            setError("Session expired or unauthorized. Please log in again.");
+            Cookies.remove('accessToken'); // Remove expired token
+          } else {
+            setError('Failed to fetch user data');
+          }
+          setLoading(false);
+          return;
         }
 
         const data = await response.json();
@@ -37,6 +47,7 @@ const Profile = () => {
       } catch (error) {
         console.error('Error fetching user data:', error);
         setError('A network error occurred');
+        setLoading(false);
       }
     };
 
@@ -46,15 +57,19 @@ const Profile = () => {
   return (
     <div>
       <h1>Profile</h1>
-      {error && <p>{error}</p>}
-      {userData ? (
-        <div>
-          <p>Name: {userData.name}</p>
-          <p>Email: {userData.email}</p>
-          {/* Add other user data fields as needed */}
-        </div>
+      {loading ? (
+        <p>Loading user data...</p>
       ) : (
-        !error && <p>Loading user data...</p>
+        <>
+          {error && <p>{error}</p>}
+          {userData && (
+            <div>
+              <p>Name: {userData.name}</p>
+              <p>Email: {userData.email}</p>
+              {/* Add other user data fields as needed */}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

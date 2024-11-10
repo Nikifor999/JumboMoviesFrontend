@@ -38,9 +38,14 @@ const LoginForm = () => {
 
       const data = await response.json();
 
+      const jwtToken = data.accessToken;
+      const expirationTimeInSeconds = data.expirationTime;
+
+      // Convert expiration time from seconds to days
+      const expirationTimeInDays = expirationTimeInSeconds / (60 * 60 * 24);
       if (response.ok) {
         // Store the access token in cookies
-        Cookies.set('accessToken', data.accessToken, { expires: 1 }); // expires in 1 day
+        Cookies.set('accessToken', jwtToken, { expires: expirationTimeInDays, secure: true}); // expires in 1 day
 
         // Navigate to the profile page
         navigate('/profile');
