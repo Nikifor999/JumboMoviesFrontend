@@ -1,0 +1,10 @@
+.forgotPass {
+    font: 1.2rem "Fira Sans", sans-serif;
+    font-size: 20px;
+    color: aliceblue;
+    text-decoration: none;
+}
+
+.forgotPass:hover {
+    text-decoration: underline;
+}

@@ -1,13 +1,20 @@
 // src/App.js
 import React from 'react';
-import Login from './Login';
+import LoginForm from './Components/LoginForm';
+import Class from './styles/App.module.css'
+import { BrowserRouter } from 'react-router-dom';
+import AppRouter from './Components/AppRouter';
+import Navbar from './Components/Navbar';
 
 const App = () => {
   return (
-    <div>
-      <Login />
-    </div>
+    <BrowserRouter>
+      {/* <Navbar /> */}
+      <AppRouter />
+    </BrowserRouter>
   );
 };
 
 export default App;
+
+

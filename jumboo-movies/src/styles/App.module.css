@@ -1,0 +1,13 @@
+.body {
+    height: 100vh;
+    background-color: #2148C0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* background-image: url("../images/sticker.png");
+ background-repeat: no-repeat;
+ background-position: center; 
+ background-blend-mode: multiply; */
+ /* background-size: cover; Заполнить всю область элемента */
+  }
