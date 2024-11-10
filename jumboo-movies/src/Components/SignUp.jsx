@@ -1,74 +1,117 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import TurtleImage from './UI/TurtleImage/TurtleImage'
-import UserNameInput from './UI/UserNameInput/UserNameInput'
-import PasswordInput from './UI/PasswordInput/PasswordInput'
-import LoginButton from './UI/LoginButton/LoginButton'
-import Class from '../styles/LoginForm.module.css'
-import ForgotPass from './UI/ForgotPass/ForgotPass'
-import { Link } from 'react-router-dom'
+import '../styles/SignUp.css';
 
-const SignUpForm = () => {
-  const [pass, setPass] = useState('')
-  const [repeatPass, setRepeatPass] = useState('')
-  const [userName, setUserName] = useState('')
-  const [error, setError] = useState('');
-  const [errorPassNotSame, setPassNotSameError] = useState('');
+const SignUpPage = () => {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [name, setName] = useState('');
+    const [surname, setSurname] = useState('');
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
+    const handleSignUp = async (e) => {
+        e.preventDefault();
+        
+        if (!username || !password || !name || !surname) {
+            setError('All fields are required.');
+            return;
+        }
+        
+        const userData = {
+            login: username,
+            password: password,
+            name: name,
+            surname: surname,
+        };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Basic validation
-    if (!pass || !userName || !repeatPass) {
-      setError('Please fill in all fields');
-      return;
-    }
+        setIsLoading(true);
+        setError('');
 
-    if (pass !== repeatPass) {
-      setPassNotSameError('Password are not equals');
-      return;
-    }
+        try {
+            const response = await fetch('http://localhost:8080/jumboo_movies/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(userData),
+            });
 
-    console.log('Name:', userName);
-    console.log('Password:', pass);
-    setUserName('');
-    setPass('');
-    setRepeatPass('')
-    setError('');
-  };
+            if (response.ok) {
+                alert('User registered successfully');
+                setUsername('');
+                setPassword('');
+                setName('');
+                setSurname('');
+            } else {
+                const errorText = await response.text();
+                setError(errorText);
+            }
+        } catch (error) {
+            setError('An error occurred during registration. Please try again.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
-  const handlePass = (e) => {
-    setPass(e.target.value)
-    setError('');
-    setPassNotSameError('')
-  }
+    return (
+        <div className="sign-up-container">
+            {/* Turtle Image at the top */}
+            <div className="turtle-image-container">
+                <TurtleImage />
+            </div>
 
-  const handleRepeatPass = (e) => {
-    setRepeatPass(e.target.value)
-    setError('');
-    setPassNotSameError('')
-  }
+            <h2>Create an Account</h2>
+            <form onSubmit={handleSignUp}>
+                <div className="form-group">
+                    <label htmlFor="username">Username:</label>
+                    <input
+                        type="text"
+                        id="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="password">Password:</label>
+                    <input
+                        type="password"
+                        id="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="name">Name:</label>
+                    <input
+                        type="text"
+                        id="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                    />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="surname">Surname:</label>
+                    <input
+                        type="text"
+                        id="surname"
+                        value={surname}
+                        onChange={(e) => setSurname(e.target.value)}
+                        required
+                    />
+                </div>
 
-  const handleUserName = (e) => {
-    setUserName(e.target.value)
-    setError('');
-  }
+                {error && <p className="error">{error}</p>}
 
-  return (
-    <div className={Class.windowForm}>
-      <h1 className={Class.label}>Jumboo Movies</h1>
-      <TurtleImage />
-      {(error && <h4 className={Class.errorLabel}>{error}</h4>) || (errorPassNotSame && <h4 className={Class.errorLabel}>{errorPassNotSame}</h4>)}
+                <button type="submit" disabled={isLoading}>
+                    {isLoading ? 'Registering...' : 'Register'}
+                </button>
+            </form>
+        </div>
+    );
+};
 
-      <form className={Class.loginForm}>
-        <UserNameInput value={userName} onChange={handleUserName} type='text' placeholder='Username' />
-        <PasswordInput value={pass} onChange={handlePass} type='password' placeholder='Password' />
-        <PasswordInput value={repeatPass} onChange={handleRepeatPass} type='password' placeholder='Repeat password' />
-        <LoginButton onClick={handleSubmit} >Sign up</LoginButton>
-      </form>
-
-      <Link className={Class.signUp} to='/log-in'>Login</Link>
-    </div>
-  );
-}
-
-export default SignUpForm;
+export default SignUpPage;
