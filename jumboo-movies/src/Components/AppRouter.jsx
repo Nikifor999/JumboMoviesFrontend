@@ -11,6 +11,7 @@ import Films from './Films';
 import Actors from './Actors';
 import Directors from './Directors'; // Import the Directors component
 import Cookies from 'js-cookie'; // Import js-cookie for cookie management
+import Chat from './Chat';
 
 const PrivateRoute = ({ element }) => {
     const token = Cookies.get('accessToken'); // Retrieve token from cookies
@@ -23,6 +24,7 @@ const AppRouter = () => {
             <Route path="/log-in" element={<Login />} />
             <Route path="/sign-up" element={<SignUp />} />
             <Route path="/reset-pass" element={<ResetPass />} />
+            <Route path="/chat" element={<Chat />} />
 
             <Route element={<MainLayout />}>
                 <Route path="/" element={<Films />} />
