@@ -81,3 +81,54 @@
     border-bottom: none;
 }
 
+/* Language Dropdown Styles */
+.navbar-language {
+    position: relative;
+    margin-left: 20px;
+}
+
+.language-button {
+    padding: 5px 10px;
+    border: none;
+    background-color: #555; /* Dark button */
+    color: #fff; /* White text */
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    min-width: 80px; /* Ensure consistent button size */
+}
+
+.language-button:hover {
+    background-color: #777; /* Slightly lighter on hover */
+}
+
+.language-dropdown {
+    position: absolute;
+    top: 40px; /* Adjust for button height */
+    right: 0;
+    background-color: #fff; /* White dropdown background */
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 20; /* Ensure it is above other elements */
+    min-width: 100px; /* Consistent dropdown width */
+}
+
+.language-option {
+    padding: 10px;
+    cursor: pointer;
+    color: #333; /* Dark text */
+    border-bottom: 1px solid #eee;
+    text-align: center;
+}
+
+.language-option:last-child {
+    border-bottom: none;
+}
+
+.language-option:hover {
+    background-color: #f9f9f9; /* Light background on hover */
+}

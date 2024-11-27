@@ -1,6 +1,6 @@
 // src/Components/AppRouter.js
 import React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, Navigate } from 'react-router-dom'; // Make sure Navigate is imported
 import MainLayout from './MainLayout';
 import Error from './UI/error/Error';
 import Login from '../pages/Login';
@@ -10,6 +10,13 @@ import Profile from '../pages/Profile';
 import Films from './Films';
 import Actors from './Actors';
 import Directors from './Directors'; // Import the Directors component
+import Cookies from 'js-cookie'; // Import js-cookie for cookie management
+import Chat from './Chat';
+
+const PrivateRoute = ({ element }) => {
+    const token = Cookies.get('accessToken'); // Retrieve token from cookies
+    return token ? element : <Navigate to="/log-in" />;
+};
 
 const AppRouter = () => {
     return (
@@ -17,13 +24,15 @@ const AppRouter = () => {
             <Route path="/log-in" element={<Login />} />
             <Route path="/sign-up" element={<SignUp />} />
             <Route path="/reset-pass" element={<ResetPass />} />
+            <Route path="/chat" element={<Chat />} />
 
             <Route element={<MainLayout />}>
                 <Route path="/" element={<Films />} />
                 <Route path="/films" element={<Films />} />
                 <Route path="/actors" element={<Actors />} />
                 <Route path="/directors" element={<Directors />} /> {/* Directors route */}
-                <Route path="/profile" element={<Profile />} />
+                {/* Protect the Profile Route */}
+                <Route path="/profile" element={<PrivateRoute element={<Profile />} />} />
                 <Route path="*" element={<Error />} />
             </Route>
         </Routes>
