@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import '../styles/Navbar.css';
+import localization from './localization/localization';
 
 const Navbar = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState({ actors: [], movies: [], directors: [] });
     const [showDropdown, setShowDropdown] = useState(false);
+    const [language, setLanguage] = useState('en'); // State to store selected language
+    const [showLanguageDropdown, setShowLanguageDropdown] = useState(false); // Toggle language dropdown
+
+    // Load saved language on component mount
+    useEffect(() => {
+        const savedLanguage = localStorage.getItem("language") || "en";
+        setLanguage(savedLanguage);
+    }, []);
 
     // Function to handle search input changes
     const handleSearchChange = async (e) => {
@@ -44,20 +53,30 @@ const Navbar = () => {
         setShowDropdown(false);
     };
 
+    // Function to handle language selection
+    const handleLanguageSelect = (lang) => {
+        setLanguage(lang);
+        localStorage.setItem("language", lang); // Save language to localStorage
+        setShowLanguageDropdown(false);
+    };
+
+    // Retrieve texts based on selected language
+    const texts = localization[language];
+
     return (
         <nav className="navbar">
             <div className="navbar-title">Jumboo Movies</div>
             <div className="navbar-links">
-                <a href="/">Home</a>
-                <a href="/films">Films</a>
-                <a href="/actors">Actors</a>
-                <a href="/directors">Directors</a>
-                <a href="/reviews">Reviews</a>
+                <a href="/">{texts.home}</a>
+                <a href="/films">{texts.films}</a>
+                <a href="/actors">{texts.actors}</a>
+                <a href="/directors">{texts.directors}</a>
+                <a href="/reviews">{texts.reviews}</a>
             </div>
             <div className="navbar-search">
                 <input
                     type="text"
-                    placeholder="Search..."
+                    placeholder={texts.searchPlaceholder}
                     value={searchQuery}
                     onChange={handleSearchChange}
                     onBlur={() => setTimeout(() => setShowDropdown(false), 200)} // Hide dropdown on blur with delay
@@ -68,7 +87,7 @@ const Navbar = () => {
                     <div className="search-dropdown">
                         {searchResults.actors.length > 0 && (
                             <div>
-                                <h4>Actors</h4>
+                                <h4>{texts.actorsTitle}</h4>
                                 {searchResults.actors.map((actor, index) => (
                                     <div key={`actor-${index}`} className="search-result-item" onClick={clearSearch}>
                                         {actor.name}
@@ -78,7 +97,7 @@ const Navbar = () => {
                         )}
                         {searchResults.movies.length > 0 && (
                             <div>
-                                <h4>Movies</h4>
+                                <h4>{texts.moviesTitle}</h4>
                                 {searchResults.movies.map((movie, index) => (
                                     <div key={`movie-${index}`} className="search-result-item" onClick={clearSearch}>
                                         {movie.name}
@@ -88,7 +107,7 @@ const Navbar = () => {
                         )}
                         {searchResults.directors.length > 0 && (
                             <div>
-                                <h4>Directors</h4>
+                                <h4>{texts.directorsTitle}</h4>
                                 {searchResults.directors.map((director, index) => (
                                     <div key={`director-${index}`} className="search-result-item" onClick={clearSearch}>
                                         {director.name}
@@ -99,10 +118,31 @@ const Navbar = () => {
                     </div>
                 )}
             </div>
+            <div className="navbar-language">
+                <button
+                    className="language-button"
+                    onClick={() => setShowLanguageDropdown(!showLanguageDropdown)}
+                >
+                    {language.toUpperCase()} ▼
+                </button>
+                {showLanguageDropdown && (
+                    <div className="language-dropdown">
+                        {['en', 'ru', 'fr', 'it'].map((lang) => (
+                            <div
+                                key={lang}
+                                className="language-option"
+                                onClick={() => handleLanguageSelect(lang)}
+                            >
+                                {lang.toUpperCase()}
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
             <div className="navbar-profile">
                 <a href="/profile">
                     <img
-                        src="https://via.placeholder.com/40" // Replace with your profile image URL
+                        src="https://via.placeholder.com/40" // Замените URL на реальную ссылку изображения профиля
                         alt="Profile"
                         className="profile-image"
                     />
