@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
+
 const MovieDetails = () => {
     const { id } = useParams();
-    const [movie, setMovie] = useState(null);
+    const [movie, setMovie] = useState(null);// hello world
     const [actors, setActors] = useState([]); // State for actors
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true); // loading state for movie and actors
@@ -42,6 +43,7 @@ const MovieDetails = () => {
         fetchMovieAndActors();
     }, [id]);
 
+
     if (loading || actorLoading) { //Combined Loading State
         return <p>Loading...</p>;
     }
@@ -50,7 +52,7 @@ const MovieDetails = () => {
         return <p>Error: {error || actorError}</p>;
     }
 
-    if (!movie) {
+    if (!movie || error) {
         return <p>Movie not found</p>;
     }
 
