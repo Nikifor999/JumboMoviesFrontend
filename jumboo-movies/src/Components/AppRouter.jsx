@@ -9,6 +9,7 @@ import ResetPass from '../pages/ResetPass';
 import Profile from '../pages/Profile';
 import Films from './Films';
 import MovieDetails from './MovieDetails';
+import ActorDetails from './ActorDetails'; // Import the ActorDetails component
 import Actors from './Actors';
 import Directors from './Directors'; // Import the Directors component
 import Cookies from 'js-cookie'; // Import js-cookie for cookie management
@@ -37,6 +38,7 @@ const AppRouter = () => {
                 <Route path="*" element={<Error />} />
                 <Route path="/movies/:id" element={<MovieDetails />} /> {/* Add this route */}
                 <Route path="*" element={<Error />} />
+                <Route path="/actors/:id" element={<ActorDetails />} />
             </Route>
         </Routes>
     );
