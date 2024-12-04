@@ -1,22 +1,86 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
+const StarRating = ({ rating }) => {
+    const maxStars = 10; // Maximum number of stars
+    const fullStars = Math.floor(rating); // Number of fully filled stars
+    const fractionalPart = rating - fullStars; // Fractional part of the rating
+    const percentage = fractionalPart * 100; // Percentage for partial fill
+
+    return (
+        <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+            {Array.from({ length: maxStars }, (_, index) => {
+                if (index < fullStars) {
+                    // Full star
+                    return (
+                        <span key={index} style={{ color: 'gold' }}>
+                            ★
+                        </span>
+                    );
+                } else if (index === fullStars && fractionalPart > 0) {
+                    // Partially filled star
+                    return (
+                        <span
+                            key={index}
+                            style={{
+                                position: 'relative',
+                                display: 'inline-block',
+                                width: '1em',
+                                height: '1em',
+                                overflow: 'hidden',
+                                lineHeight: '1em',
+                                color: 'gray',
+                            }}
+                        >
+                            <span
+                                style={{
+                                    position: 'absolute',
+                                    top: 0,
+                                    left: 0,
+                                    width: `${percentage}%`,
+                                    height: '100%',
+                                    overflow: 'hidden',
+                                    color: 'gold',
+                                }}
+                            >
+                                ★
+                            </span>
+                            ★
+                        </span>
+                    );
+                } else {
+                    // Empty star
+                    return (
+                        <span key={index} style={{ color: 'gray' }}>
+                            ★
+                        </span>
+                    );
+                }
+            })}
+        </span>
+    );
+};
 
 const MovieDetails = () => {
     const { id } = useParams();
-    const [movie, setMovie] = useState(null);// hello world
+    const [movie, setMovie] = useState(null); // State for movie details
     const [actors, setActors] = useState([]); // State for actors
-    const [error, setError] = useState(null);
-    const [loading, setLoading] = useState(true); // loading state for movie and actors
-    const [actorError, setActorError] = useState(null); // error state for actors
-    const [actorLoading, setActorLoading] = useState(true); // loading state for actors
-
+    const [reviews, setReviews] = useState([]); // State for reviews
+    const [error, setError] = useState(null); // Error state for movie
+    const [actorError, setActorError] = useState(null); // Error state for actors
+    const [reviewError, setReviewError] = useState(null); // Error state for reviews
+    const [loading, setLoading] = useState(true); // Loading state for movie and actors
+    const [actorLoading, setActorLoading] = useState(true); // Loading state for actors
+    const [reviewLoading, setReviewLoading] = useState(true); // Loading state for reviews
 
     useEffect(() => {
-        const fetchMovieAndActors = async () => {
+        const fetchMovieAndActorsAndReviews = async () => {
             try {
                 setLoading(true);
-                setActorLoading(true); // set loading state to true
+                setActorLoading(true);
+                setReviewLoading(true);
+
+                // Fetch movie details
                 const movieResponse = await fetch(`http://localhost:8080/jumboo_movies/movies/${id}`);
                 if (!movieResponse.ok) {
                     throw new Error(`Failed to fetch movie: ${movieResponse.status}`);
@@ -24,35 +88,47 @@ const MovieDetails = () => {
                 const movieData = await movieResponse.json();
                 setMovie(movieData);
 
+                // Fetch actors
                 const actorResponse = await fetch(`http://localhost:8080/jumboo_movies/movies/${id}/actors`);
                 if (!actorResponse.ok) {
                     throw new Error(`Failed to fetch actors: ${actorResponse.status}`);
                 }
                 const actorData = await actorResponse.json();
                 setActors(actorData);
-                setActorLoading(false); // set loading state to false
-                setLoading(false); // set loading state to false
+
+                // Fetch reviews
+                const reviewResponse = await fetch(`http://localhost:8080/jumboo_movies/reviews/movie/${id}`);
+                if (!reviewResponse.ok) {
+                    throw new Error(`Failed to fetch reviews: ${reviewResponse.status}`);
+                }
+                const reviewData = await reviewResponse.json();
+                setReviews(reviewData);
+
+                setLoading(false);
+                setActorLoading(false);
+                setReviewLoading(false);
             } catch (error) {
                 setError(error.message);
-                setActorError(error.message); // Set actor error state
-                setLoading(false); // set loading state to false
-                setActorLoading(false); // set loading state to false
+                setActorError(error.message);
+                setReviewError(error.message);
+                setLoading(false);
+                setActorLoading(false);
+                setReviewLoading(false);
             }
         };
 
-        fetchMovieAndActors();
+        fetchMovieAndActorsAndReviews();
     }, [id]);
 
-
-    if (loading || actorLoading) { //Combined Loading State
+    if (loading || actorLoading || reviewLoading) { // Combined loading state
         return <p>Loading...</p>;
     }
 
-    if (error || actorError) { //Combined error state
-        return <p>Error: {error || actorError}</p>;
+    if (error || actorError || reviewError) { // Combined error state
+        return <p>Error: {error || actorError || reviewError}</p>;
     }
 
-    if (!movie || error) {
+    if (!movie) {
         return <p>Movie not found</p>;
     }
 
@@ -70,6 +146,22 @@ const MovieDetails = () => {
                 {actors.map((actor) => (
                     <li key={actor.id}>{actor.name}</li>
                 ))}
+            </ul>
+
+            <h2>Reviews</h2>
+            <ul>
+                {reviews.length > 0 ? (
+                    reviews.map((review) => (
+                        <li key={review.id}>
+                            <p><strong>{review.user.name}</strong>: {review.reviewText}</p>
+                            <p>
+                                Rating: <StarRating rating={review.rating} />
+                            </p>
+                        </li>
+                    ))
+                ) : (
+                    <p>No reviews available for this movie.</p>
+                )}
             </ul>
         </div>
     );
