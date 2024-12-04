@@ -1,136 +1,129 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
 
-const StarRating = ({ rating }) => {
-    const maxStars = 10; // Maximum number of stars
-    const fullStars = Math.floor(rating); // Number of fully filled stars
-    const fractionalPart = rating - fullStars; // Fractional part of the rating
-    const percentage = fractionalPart * 100; // Percentage for partial fill
+const StarRatingInput = ({ rating, setRating }) => {
+    const maxStars = 10;
 
     return (
         <span style={{ display: 'inline-flex', alignItems: 'center' }}>
-            {Array.from({ length: maxStars }, (_, index) => {
-                if (index < fullStars) {
-                    // Full star
-                    return (
-                        <span key={index} style={{ color: 'gold' }}>
-                            ★
-                        </span>
-                    );
-                } else if (index === fullStars && fractionalPart > 0) {
-                    // Partially filled star
-                    return (
-                        <span
-                            key={index}
-                            style={{
-                                position: 'relative',
-                                display: 'inline-block',
-                                width: '1em',
-                                height: '1em',
-                                overflow: 'hidden',
-                                lineHeight: '1em',
-                                color: 'gray',
-                            }}
-                        >
-                            <span
-                                style={{
-                                    position: 'absolute',
-                                    top: 0,
-                                    left: 0,
-                                    width: `${percentage}%`,
-                                    height: '100%',
-                                    overflow: 'hidden',
-                                    color: 'gold',
-                                }}
-                            >
-                                ★
-                            </span>
-                            ★
-                        </span>
-                    );
-                } else {
-                    // Empty star
-                    return (
-                        <span key={index} style={{ color: 'gray' }}>
-                            ★
-                        </span>
-                    );
-                }
-            })}
+            {Array.from({ length: maxStars }, (_, index) => (
+                <span
+                    key={index}
+                    onClick={() => setRating(index + 1)}
+                    style={{
+                        cursor: 'pointer',
+                        color: index < rating ? 'gold' : 'gray',
+                    }}
+                >
+                    ★
+                </span>
+            ))}
         </span>
     );
 };
 
 const MovieDetails = () => {
     const { id } = useParams();
-    const [movie, setMovie] = useState(null); // State for movie details
-    const [actors, setActors] = useState([]); // State for actors
-    const [reviews, setReviews] = useState([]); // State for reviews
-    const [error, setError] = useState(null); // Error state for movie
-    const [actorError, setActorError] = useState(null); // Error state for actors
-    const [reviewError, setReviewError] = useState(null); // Error state for reviews
-    const [loading, setLoading] = useState(true); // Loading state for movie and actors
-    const [actorLoading, setActorLoading] = useState(true); // Loading state for actors
-    const [reviewLoading, setReviewLoading] = useState(true); // Loading state for reviews
+    const [movie, setMovie] = useState(null);
+    const [actors, setActors] = useState([]);
+    const [reviews, setReviews] = useState([]);
+    const [newReview, setNewReview] = useState('');
+    const [newRating, setNewRating] = useState(0);
+    const [error, setError] = useState(null);
+    const [successMessage, setSuccessMessage] = useState('');
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchMovieAndActorsAndReviews = async () => {
             try {
                 setLoading(true);
-                setActorLoading(true);
-                setReviewLoading(true);
 
-                // Fetch movie details
                 const movieResponse = await fetch(`http://localhost:8080/jumboo_movies/movies/${id}`);
-                if (!movieResponse.ok) {
-                    throw new Error(`Failed to fetch movie: ${movieResponse.status}`);
-                }
+                if (!movieResponse.ok) throw new Error('Failed to fetch movie');
+
                 const movieData = await movieResponse.json();
                 setMovie(movieData);
 
-                // Fetch actors
                 const actorResponse = await fetch(`http://localhost:8080/jumboo_movies/movies/${id}/actors`);
-                if (!actorResponse.ok) {
-                    throw new Error(`Failed to fetch actors: ${actorResponse.status}`);
-                }
+                if (!actorResponse.ok) throw new Error('Failed to fetch actors');
+
                 const actorData = await actorResponse.json();
                 setActors(actorData);
 
-                // Fetch reviews
                 const reviewResponse = await fetch(`http://localhost:8080/jumboo_movies/reviews/movie/${id}`);
-                if (!reviewResponse.ok) {
-                    throw new Error(`Failed to fetch reviews: ${reviewResponse.status}`);
-                }
+                if (!reviewResponse.ok) throw new Error('Failed to fetch reviews');
+
                 const reviewData = await reviewResponse.json();
                 setReviews(reviewData);
 
                 setLoading(false);
-                setActorLoading(false);
-                setReviewLoading(false);
-            } catch (error) {
-                setError(error.message);
-                setActorError(error.message);
-                setReviewError(error.message);
+            } catch (err) {
+                setError(err.message);
                 setLoading(false);
-                setActorLoading(false);
-                setReviewLoading(false);
             }
         };
 
         fetchMovieAndActorsAndReviews();
     }, [id]);
 
-    if (loading || actorLoading || reviewLoading) { // Combined loading state
-        return <p>Loading...</p>;
-    }
+    const handleReviewSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            const token = document.cookie.split('; ').find(row => row.startsWith('accessToken='));
+            if (!token) {
+                setError('No authentication token found. Please log in.');
+                return;
+            }
+    
+            const accessToken = token.split('=')[1]; // Get the value of the token
+            console.log("Access Token:", accessToken); // Log token for debugging
+    
+            // Decode the token to get user details
+            const decodedToken = jwtDecode(accessToken);
+            console.log("Decoded Token:", decodedToken); // Log decoded token for debugging
+    
+            const user = {
+                id: decodedToken.id,  // User ID from the token
+                name: decodedToken.name,  // User name from the token
+                favourites: decodedToken.favourites || []  // Favourites, if available
+            };
+    
+            const response = await fetch('http://localhost:8080/jumboo_movies/reviews', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${accessToken}`,
+                },
+                body: JSON.stringify({
+                    reviewText: newReview,
+                    rating: newRating,
+                    user,  // Include user information
+                    movie: {
+                        id: id, // Include movie details (e.g., movie id)
+                    },
+                }),
+                credentials: 'include',
+            });
+    
+            if (!response.ok) {
+                console.error("Failed to submit review", response.status, response.statusText);
+                throw new Error('Failed to submit review');
+            }
+    
+            const addedReview = await response.json();
+            setReviews((prevReviews) => [...prevReviews, addedReview]);
+            setNewReview('');
+            setNewRating(0);
+            setSuccessMessage('Review submitted successfully!');
+        } catch (err) {
+            console.error(err);
+            setError('Failed to submit review. Please try again.');
+        }
+    };
 
-    if (error || actorError || reviewError) { // Combined error state
-        return <p>Error: {error || actorError || reviewError}</p>;
-    }
-
-    if (!movie) {
-        return <p>Movie not found</p>;
-    }
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error}</p>;
 
     return (
         <div>
@@ -155,7 +148,7 @@ const MovieDetails = () => {
                         <li key={review.id}>
                             <p><strong>{review.user.name}</strong>: {review.reviewText}</p>
                             <p>
-                                Rating: <StarRating rating={review.rating} />
+                                Rating: <StarRatingInput rating={review.rating} setRating={() => {}} />
                             </p>
                         </li>
                     ))
@@ -163,6 +156,23 @@ const MovieDetails = () => {
                     <p>No reviews available for this movie.</p>
                 )}
             </ul>
+
+            <h2>Add a Review</h2>
+            <form onSubmit={handleReviewSubmit}>
+                <textarea
+                    value={newReview}
+                    onChange={(e) => setNewReview(e.target.value)}
+                    placeholder="Write your review..."
+                    required
+                ></textarea>
+                <div>
+                    <label>Rating:</label>
+                    <StarRatingInput rating={newRating} setRating={setNewRating} />
+                </div>
+                <button type="submit">Submit Review</button>
+            </form>
+            {successMessage && <p style={{ color: 'green' }}>{successMessage}</p>}
+            {error && <p style={{ color: 'red' }}>{error}</p>}
         </div>
     );
 };
