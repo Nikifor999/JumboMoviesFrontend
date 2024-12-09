@@ -47,6 +47,9 @@ const LoginForm = () => {
         // Store the access token in cookies
         Cookies.set('accessToken', jwtToken, { expires: expirationTimeInDays, secure: true}); // expires in 1 day
 
+        // Store the username in cookies
+        Cookies.set('userLogin', userName, { expires: expirationTimeInDays, secure: true });
+
         // Navigate to the profile page
         navigate('/profile');
       } else {
