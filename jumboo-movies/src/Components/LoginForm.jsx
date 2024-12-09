@@ -28,7 +28,7 @@ const LoginForm = () => {
 
     // Replace this URL with your actual backend login endpoint
     try {
-      const response = await fetch('http://localhost:8080/jumboo_movies/auth/login', {
+      const response = await fetch('http://26.152.64.74:8080/jumboo_movies/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
