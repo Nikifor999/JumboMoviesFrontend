@@ -17,7 +17,7 @@ const Films = () => {
 
     const fetchMovies = async () => {
         try {
-            const response = await fetch('http://26.152.64.74:8080/jumboo_movies/movies');
+            const response = await fetch('http://localhost:8080/jumboo_movies/movies');
             if (!response.ok){
                 console.log(response)
                 throw new Error('Failed to fetch movies')

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
+import { jwtDecode } from 'jwt-decode';
+import '../styles/Profile.css';
 
 const Profile = () => {
   const [userData, setUserData] = useState(null);
@@ -9,44 +11,39 @@ const Profile = () => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        // Retrieve the access token from cookies
         const accessToken = Cookies.get('accessToken');
-        console.log("Access Token:", accessToken); // Check if token exists
-
-        // Proceed only if the access token is present
         if (!accessToken) {
-          setError("No access token found. Please log in.");
-          setLoading(false);
-          return;
+          throw new Error("No access token found. Please log in.");
         }
 
-        // Make the GET request to fetch user data
-        const response = await fetch('http://localhost:8080/jumboo_movies/users', {
+        const decodedToken = jwtDecode(accessToken);
+        const userId = decodedToken.id;
+        if (!userId) {
+          throw new Error("Invalid token. User ID not found.");
+        }
+
+        const response = await fetch(`http://localhost:8080/jumboo_movies/users/${userId}`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
           },
-          credentials: 'include', // Send cookies with the request
         });
 
         if (!response.ok) {
-          // Check if the token is expired or invalid
           if (response.status === 401) {
-            setError("Session expired or unauthorized. Please log in again.");
-            Cookies.remove('accessToken'); // Remove expired token
+            Cookies.remove('accessToken');
+            throw new Error("Session expired or unauthorized. Please log in again.");
           } else {
-            setError('Failed to fetch user data');
+            throw new Error('Failed to fetch user data');
           }
-          setLoading(false);
-          return;
         }
 
         const data = await response.json();
         setUserData(data);
+        setLoading(false);
       } catch (error) {
-        console.error('Error fetching user data:', error);
-        setError('A network error occurred');
+        console.error('Error fetching user data:', error.message);
+        setError(error.message);
         setLoading(false);
       }
     };
@@ -55,17 +52,17 @@ const Profile = () => {
   }, []);
 
   return (
-    <div>
-      <h1>Profile</h1>
+    <div className="profile-container">
+      <h1 className="profile-header">Profile</h1>
       {loading ? (
-        <p>Loading user data...</p>
+        <p className="loading">Loading user data...</p>
       ) : (
         <>
-          {error && <p>{error}</p>}
+          {error && <p className="profile-error">{error}</p>}
           {userData && (
-            <div>
-              <p>Name: {userData.name}</p>
-              <p>Email: {userData.email}</p>
+            <div className="profile-details">
+              <p><strong>Name:</strong> {userData.name}</p>
+              <p><strong>Surname:</strong> {userData.surname}</p>
               {/* Add other user data fields as needed */}
             </div>
           )}
