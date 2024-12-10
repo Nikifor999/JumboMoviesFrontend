@@ -28,7 +28,7 @@ const LoginForm = () => {
 
     // Replace this URL with your actual backend login endpoint
     try {
-      const response = await fetch('http://localhost:8080/jumboo_movies/auth/login', {
+      const response = await fetch('http://26.152.64.74:8080/jumboo_movies/auth/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -46,6 +46,9 @@ const LoginForm = () => {
       if (response.ok) {
         // Store the access token in cookies
         Cookies.set('accessToken', jwtToken, { expires: expirationTimeInDays, secure: true}); // expires in 1 day
+
+        // Store the username in cookies
+        Cookies.set('userLogin', userName, { expires: expirationTimeInDays, secure: true });
 
         // Navigate to the profile page
         navigate('/profile');
