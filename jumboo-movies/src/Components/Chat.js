@@ -3,6 +3,7 @@ import {Stomp} from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import "../styles/Chat.css"
 
+
 var stompClient =null;
 const Chat = () => {
     const [privateChats, setPrivateChats] = useState(new Map());     

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../styles/Films.css';
-
 
 const Films = () => {
     const [movies, setMovies] = useState([]);
@@ -8,6 +8,8 @@ const Films = () => {
     const [selectedGenres, setSelectedGenres] = useState([]);
     const [selectedRating, setSelectedRating] = useState('');
     const [isDropdownOpen, setDropdownOpen] = useState(false);
+
+    const navigate = useNavigate(); // Add this line
 
     useEffect(() => {
         fetchMovies();
@@ -35,6 +37,10 @@ const Films = () => {
 
     const toggleDropdown = () => setDropdownOpen(!isDropdownOpen);
     const clearGenres = () => setSelectedGenres([]);
+
+    const handleMovieClick = (id) => {
+        navigate(`/movies/${id}`); // Navigate to the movie details page
+    };
 
     const filteredMovies = movies.filter((movie) => {
         const genreMatch = selectedGenres.length === 0 || selectedGenres.some((genre) => movie.genres.includes(genre));
@@ -114,8 +120,13 @@ const Films = () => {
                     <p className="no-movies-message">No movies available.</p>
                 ) : (
                     filteredMovies.map((movie) => (
-                        <div key={movie.id} className="movie-card">
-                            <img src={`/movies/${movie.name}.jpg`} alt={movie.title} className="movie-poster" />   
+                        <div
+                            key={movie.id}
+                            className="movie-card"
+                            onClick={() => handleMovieClick(movie.id)} // Add this line
+                            style={{ cursor: 'pointer' }} // Add pointer cursor for clarity
+                        >
+                            <img src={movie.poster} alt={movie.title} className="movie-poster" />
                             <div className="movie-info">
                                 <h2 className="movie-title">{movie.name}</h2>
                                 <p className="movie-details">{movie.year} | {movie.rate}</p>
