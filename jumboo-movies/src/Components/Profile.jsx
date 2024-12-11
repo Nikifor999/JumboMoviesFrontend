@@ -13,26 +13,29 @@ const Profile = () => {
       try {
         const accessToken = Cookies.get('accessToken');
         if (!accessToken) {
-          throw new Error("No access token found. Please log in.");
+          throw new Error('No access token found. Please log in.');
         }
 
         const decodedToken = jwtDecode(accessToken);
         const userId = decodedToken.id;
         if (!userId) {
-          throw new Error("Invalid token. User ID not found.");
+          throw new Error('Invalid token. User ID not found.');
         }
 
-        const response = await fetch(`http://localhost:8080/jumboo_movies/users/${userId}`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-          },
-        });
+        const response = await fetch(
+          `http://localhost:8080/jumboo_movies/users/profile/${userId}`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          }
+        );
 
         if (!response.ok) {
           if (response.status === 401) {
             Cookies.remove('accessToken');
-            throw new Error("Session expired or unauthorized. Please log in again.");
+            throw new Error('Session expired or unauthorized. Please log in again.');
           } else {
             throw new Error('Failed to fetch user data');
           }
@@ -61,8 +64,19 @@ const Profile = () => {
           {error && <p className="profile-error">{error}</p>}
           {userData && (
             <div className="profile-details">
-              <p><strong>Name:</strong> {userData.name}</p>
-              <p><strong>Surname:</strong> {userData.surname}</p>
+              <div className="profile-image-container">
+                <img
+                  src={`http://localhost:8080/${userData.avatar}`} // Display avatar
+                  alt={`${userData.name}'s avatar`}
+                  className="profile-avatar"
+                />
+              </div>
+              <p>
+                <strong>Name:</strong> {userData.name}
+              </p>
+              <p>
+                <strong>Surname:</strong> {userData.surname}
+              </p>
               {/* Add other user data fields as needed */}
             </div>
           )}

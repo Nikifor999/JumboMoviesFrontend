@@ -126,7 +126,7 @@ const Films = () => {
                             onClick={() => handleMovieClick(movie.id)} // Add this line
                             style={{ cursor: 'pointer' }} // Add pointer cursor for clarity
                         >
-                            <img src={movie.poster} alt={movie.title} className="movie-poster" />
+                            <img src={`http://localhost:8080/uploads/posters/${movie.poster}`} alt={movie.title} className="movie-poster" />
                             <div className="movie-info">
                                 <h2 className="movie-title">{movie.name}</h2>
                                 <p className="movie-details">{movie.year} | {movie.rate}</p>
