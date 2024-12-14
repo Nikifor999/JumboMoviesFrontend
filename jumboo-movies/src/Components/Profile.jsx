@@ -64,37 +64,37 @@ const Profile = () => {
 
   const handleSave = async () => {
     try {
-      const accessToken = Cookies.get('accessToken');
-      if (!accessToken) throw new Error('No access token found. Please log in.');
+        const accessToken = Cookies.get('accessToken');
+        if (!accessToken) throw new Error('No access token found. Please log in.');
 
-      const formDataToSend = new FormData();
-      formDataToSend.append('id', userData.id);
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('surname', formData.surname);
-      if (formData.avatar) formDataToSend.append('avatar', formData.avatar);
+        const formDataToSend = new FormData();
+        formDataToSend.append('id', userData.id);
+        formDataToSend.append('name', formData.name);
+        formDataToSend.append('surname', formData.surname);
+        if (formData.avatar) formDataToSend.append('avatar', formData.avatar);
 
-      const response = await fetch(`http://localhost:8080/jumboo_movies/users/edit`, {
-        method: 'PUT',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-        body: formDataToSend, // Do not set Content-Type manually for FormData
-      });
+        const response = await fetch('http://localhost:8080/jumboo_movies/users/edit', {
+            method: 'PUT',
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: formDataToSend,
+        });
 
-      if (!response.ok) {
-        const errorResponse = await response.json();
-        throw new Error(errorResponse.message || 'Failed to update profile');
-      }
+        if (!response.ok) {
+            const errorResponse = await response.json();
+            throw new Error(errorResponse.message || 'Failed to update profile');
+        }
 
-      const updatedData = await response.json();
-      setUserData(updatedData);
-      setEditMode(false);
-      setError('');
+        const updatedData = await response.json();
+        setUserData(updatedData);
+        setEditMode(false);
+        setError('');
     } catch (error) {
-      console.error('Error updating profile:', error.message);
-      setError(error.message);
+        console.error('Error updating profile:', error.message);
+        setError(error.message);
     }
-  };
+};
 
   return (
     <div className="profile-container">
