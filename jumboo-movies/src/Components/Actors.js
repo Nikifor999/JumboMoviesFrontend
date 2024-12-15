@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom'; // Import Link for navigation
 import '../styles/Actors.css';
 
 const Actors = () => {
@@ -25,7 +26,7 @@ const Actors = () => {
         }
     };
 
-    const filteredActors = actors.filter((actor) => 
+    const filteredActors = actors.filter((actor) =>
         actor.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -33,8 +34,9 @@ const Actors = () => {
         <div className="actors-container">
             <h1>Actors</h1>
             <div className="search-container">
-                <label>Search by Name:</label>
+                <label htmlFor="search">Search by Name:</label>
                 <input
+                    id="search"
                     type="text"
                     placeholder="Enter actor's name"
                     value={searchQuery}
@@ -49,9 +51,12 @@ const Actors = () => {
                 ) : (
                     filteredActors.map((actor) => (
                         <div key={actor.id} className="actor-card">
-                            <img src={actor.photo} alt={actor.name} className="actor-photo" />
-                            <h2 className="actor-name">{actor.name}</h2>
-                            <p className="actor-bio">{actor.biography}</p>
+                            <Link to={`/actors/${actor.id}`}>
+                                {/* Link ensures navigation to the ActorDetails page by ID */}
+                                <img src={actor.photo} alt={actor.name} className="actor-photo" />
+                                <h2 className="actor-name">{actor.name}</h2>
+                                <p className="actor-bio">{actor.biography}</p>
+                            </Link>
                         </div>
                     ))
                 )}

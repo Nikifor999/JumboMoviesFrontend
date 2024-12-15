@@ -6,8 +6,10 @@ import Error from './UI/error/Error';
 import Login from '../pages/Login';
 import SignUp from '../pages/SignUp';
 import ResetPass from '../pages/ResetPass';
-import Profile from '../pages/Profile';
+import Profile from './Profile';
 import Films from './Films';
+import MovieDetails from './MovieDetails';
+import ActorDetails from './ActorDetails'; // Import the ActorDetails component
 import Actors from './Actors';
 import Directors from './Directors'; // Import the Directors component
 import Cookies from 'js-cookie'; // Import js-cookie for cookie management
@@ -34,6 +36,9 @@ const AppRouter = () => {
                 {/* Protect the Profile Route */}
                 <Route path="/profile" element={<PrivateRoute element={<Profile />} />} />
                 <Route path="*" element={<Error />} />
+                <Route path="/movies/:id" element={<MovieDetails />} /> {/* Add this route */}
+                <Route path="*" element={<Error />} />
+                <Route path="/actors/:id" element={<ActorDetails />} />
             </Route>
         </Routes>
     );

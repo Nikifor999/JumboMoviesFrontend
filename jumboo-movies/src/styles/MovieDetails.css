@@ -1,0 +1,23 @@
+.movie-details-container {
+    display: flex;
+    align-items: flex-start;
+    padding: 20px;
+}
+
+.movie-details-poster {
+    max-width: 300px;
+    border-radius: 10px;
+    margin-right: 20px;
+}
+
+.movie-details-info {
+    max-width: 600px;
+}
+
+.movie-details-info h1 {
+    margin-bottom: 10px;
+}
+
+.movie-details-info p {
+    margin: 5px 0;
+}
