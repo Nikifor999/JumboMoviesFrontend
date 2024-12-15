@@ -4,6 +4,7 @@ import SockJS from 'sockjs-client';
 import "../styles/Chat.css";
 import Cookies from 'js-cookie';
 import ChatModal from './ChatModal';
+import AddUserModal from './AddUserModal'; // Новый компонент для добавления пользователя
 
 let stompClient = null;
 
@@ -20,30 +21,66 @@ const Chat = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newChatName, setNewChatName] = useState("");
     const [newChatUsers, setNewChatUsers] = useState("");
+    const [isAddUserModalOpen, setIsAddUserModalOpen] = useState(false); // Модальное окно для добавления пользователя
+    const [newUserLogin, setNewUserLogin] = useState(""); // Логин нового пользователя
 
     const toggleModal = () => {
         setIsModalOpen((prev) => !prev);
     };
 
+    const toggleAddUserModal = () => {
+        setIsAddUserModalOpen((prev) => !prev);
+    };
+
     const handleNewChatNameChange = (e) => setNewChatName(e.target.value);
     const handleNewChatUsersChange = (e) => setNewChatUsers(e.target.value);
+
+    const handleNewUserLoginChange = (e) => setNewUserLogin(e.target.value);
 
     const createChat = () => {
         if (newChatName && newChatUsers) {
             const usersList = newChatUsers.split(',').map(user => user.trim());
-            
+
             const newChat = { chatName: newChatName, users: usersList, messages: [] };
-    
+
+            // Отправка данных на сервер
+            stompClient.send('/app/create-chat', {}, JSON.stringify({
+                chatName: newChatName,
+                users: usersList
+            }));
+
+            // Обновление состояния для отображения чатов в UI
             setPrivateChats((prevChats) => {
                 const updatedChats = new Map(prevChats);
                 updatedChats.set(newChatName, newChat.messages);
                 return updatedChats;
             });
-    
+
             setIsModalOpen(false);
         }
     };
-    
+
+    const addUserToChat = (userLogin) => {
+        if (userLogin) {
+            // Добавление пользователя в чат на сервере
+            stompClient.send('/app/add-to-chat', {}, JSON.stringify({
+                chatName: tab,
+                userLogin: userLogin
+            }));
+
+            // Обновление состояния чатов
+            setPrivateChats((prevChats) => {
+                const updatedChats = new Map(prevChats);
+                if (updatedChats.has(tab)) {
+                    updatedChats.get(tab).push({ senderLogin: 'System', message: `${userLogin} has joined the chat.` });
+                }
+                return updatedChats;
+            });
+
+            setIsAddUserModalOpen(false);
+        }
+    };
+
     const messagesEndRef = useRef(null);
 
     useEffect(() => {
@@ -52,6 +89,19 @@ const Chat = () => {
         } else {
             alert("User is not logged in. Please log in first.");
         }
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setTab("");
+                setUserData((prev) => ({ ...prev, message: "" }));
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [userData.userLogin]);
 
     const connect = useCallback(() => {
@@ -91,7 +141,7 @@ const Chat = () => {
             const updatedChats = new Map(prevChats);
             chats.forEach((chat) => {
                 if (!updatedChats.has(chat.chatName)) {
-                    updatedChats.set(chat.chatName, chat.messages || []);
+                    updatedChats.set(chat.chatName, []);
                 }
             });
             return updatedChats;
@@ -144,15 +194,16 @@ const Chat = () => {
     };
 
     const handleTabChange = (chatName) => {
+        console.log("ok lets go", chatName)
+        setTab(chatName);
         setPrivateChats((prevChats) => {
             const updatedChats = new Map(prevChats);
-            if (updatedChats.has(tab)) {
-                updatedChats.set(tab, []); // Удаляем сообщения текущего чата
+            if (updatedChats.has(chatName)) {
+                updatedChats.set(chatName, []);
             }
             return updatedChats;
         });
-        setTab(chatName);
-        fetchMessagesForChat(chatName); // Загружаем сообщения для нового чата
+        fetchMessagesForChat(chatName);
     };
 
     const fetchMessagesForChat = (chatName) => {
@@ -195,14 +246,13 @@ const Chat = () => {
 
     const filteredChats = filterChats(searchTerm);
 
-
     return (
         <div className="container">
             {userData.connected ? (
                 <div className="chat-box">
 
+                    {/* Список пользователей с поиском */}
                     <div className="member-list">
-                        {/* Поле поиска */}
                         <div className="search-container">
                             <input
                                 type="text"
@@ -213,7 +263,6 @@ const Chat = () => {
                             />
                         </div>
 
-                        {/* Список чатов */}
                         <ul>
                             {filteredChats.map((chatName, index) => (
                                 <li
@@ -227,12 +276,27 @@ const Chat = () => {
                         </ul>
                     </div>
 
+                    {/* Кнопка для создания чатов */}
                     <div className="create-chat-container">
                         <button className="create-chat-button" onClick={toggleModal}>
                             +
                         </button>
                     </div>
 
+                    {/* Кнопка для добавления пользователя */}
+                    <div className="add-user-container">
+                        <button
+                            className="add-user-button"
+                            onClick={toggleAddUserModal}
+                            disabled={!tab} // Деактивируем кнопку, если чат не выбран
+                        >
+                            Add User
+                        </button>
+                    </div>
+
+
+
+                    {/* Модал для создания чатов */}
                     <ChatModal
                         isOpen={isModalOpen}
                         newChatName={newChatName}
@@ -243,7 +307,16 @@ const Chat = () => {
                         onCreate={createChat}
                     />
 
+                    {/* Модал для добавления пользователя */}
+                    <AddUserModal
+                        isOpen={isAddUserModalOpen}
+                        newUserLogin={newUserLogin}
+                        onClose={toggleAddUserModal}
+                        onUserLoginChange={handleNewUserLoginChange}
+                        onAddUser={addUserToChat}
+                    />
 
+                    {/* Основной контент чата */}
                     <div className="chat-content">
                         <ul className="chat-messages">
                             {[...(privateChats.get(tab) || [])].map((chat, index, messages) => {
@@ -253,9 +326,7 @@ const Chat = () => {
                                 return (
                                     <React.Fragment key={index}>
                                         {currentDate !== previousDate && (
-                                            <div className="message-date">
-                                                {currentDate}
-                                            </div>
+                                            <div className="message-date">{currentDate}</div>
                                         )}
                                         <li
                                             className={`message ${chat.senderLogin === userData.userLogin ? "self" : ""}`}
@@ -271,6 +342,8 @@ const Chat = () => {
                             })}
                             <div ref={messagesEndRef} />
                         </ul>
+
+                        {/* Поле ввода сообщения */}
                         <div className="send-message">
                             <input
                                 type="text"
@@ -302,7 +375,6 @@ const Chat = () => {
             )}
         </div>
     );
-
 };
 
 export default Chat;
