@@ -18,7 +18,7 @@ const Films = () => {
     const fetchMovies = async () => {
         try {
             const response = await fetch('http://localhost:8080/jumboo_movies/movies');
-            if (!response.ok){
+            if (!response.ok) {
                 console.log(response)
                 throw new Error('Failed to fetch movies')
             };
@@ -31,7 +31,9 @@ const Films = () => {
 
     const handleGenreChange = (genre) => {
         setSelectedGenres((prevGenres) =>
-            prevGenres.includes(genre) ? prevGenres.filter((g) => g !== genre) : [...prevGenres, genre]
+            prevGenres.includes(genre)
+                ? prevGenres.filter((g) => g !== genre)
+                : [...prevGenres, genre]
         );
     };
 
@@ -49,28 +51,30 @@ const Films = () => {
     });
 
     const genres = [
-        { value: "ACTION", label: "Action" },
-        { value: "ADVENTURE", label: "Adventure" },
-        { value: "ANIMATION", label: "Animation" },
-        { value: "ANIME", label: "Anime" },
-        { value: "BIOGRAPHY", label: "Biography" },
-        { value: "COMEDY", label: "Comedy" },
-        { value: "CRIME", label: "Crime" },
-        { value: "DOCUMENTARY", label: "Documentary" },
-        { value: "DRAMA", label: "Drama" },
-        { value: "ENTERTAINMENT", label: "Entertainment" },
-        { value: "FAITH_AND_SPIRITUALITY", label: "Faith & Spirituality" },
-        { value: "FANTASY", label: "Fantasy" },
+        { value: "Action", label: "Action" },
+        { value: "Adventure", label: "Adventure" },
+        { value: "Animation", label: "Animation" },
+        { value: "Anime", label: "Anime" },
+        { value: "Biography", label: "Biography" },
+        { value: "Comedy", label: "Comedy" },
+        { value: "Crime", label: "Crime" },
+        { value: "Documentary", label: "Documentary" },
+        { value: "Drama", label: "Drama" },
+        { value: "Entertainment", label: "Entertainment" },
+        { value: "Faith & Spirituality", label: "Faith & Spirituality" },
+        { value: "Fantasy", label: "Fantasy" },
         { value: "GAME_SHOW", label: "Game Show" },
         { value: "LGBTQ", label: "LGBTQ+" },
         { value: "HEALTH_AND_WELLNESS", label: "Health & Wellness" },
-        { value: "HISTORY", label: "History" },
-        { value: "HOLIDAY", label: "Holiday" },
-        { value: "HORROR", label: "Horror" },
-        { value: "HOUSE_AND_GARDEN", label: "House & Garden" },
-        { value: "KIDS_AND_FAMILY", label: "Kids & Family" },
-        { value: "MUSIC", label: "Music" },
-        { value: "MUSICAL", label: "Musical" },
+        { value: "History", label: "History" },
+        { value: "Holiday", label: "Holiday" },
+        { value: "Horror", label: "Horror" },
+        { value: "House & Garden", label: "House & Garden" },
+        { value: "Kids & Family", label: "Kids & Family" },
+        { value: "Music", label: "Music" },
+        { value: "Romance", label: "Romance" },
+        { value: "Mystery", label: "Mystery" },
+        { value: "Musical", label: "Musical" },
     ];
 
     return (
@@ -87,11 +91,11 @@ const Films = () => {
                                 <label key={genre.value} className="genre-option">
                                     <input
                                         type="checkbox"
-                                        value={genre.value}
-                                        checked={selectedGenres.includes(genre.value)}
+                                        value={genre.value}  // "ACTION", "DRAMA", etc.
+                                        checked={selectedGenres.includes(genre.value)}  // Check if the genre is selected
                                         onChange={() => handleGenreChange(genre.value)}
                                     />
-                                    {genre.label}
+                                    {genre.label}  {/* "Action", "Drama", etc. */}
                                 </label>
                             ))}
                             <button className="clear-btn" onClick={clearGenres}>Clear Selections</button>
@@ -126,7 +130,7 @@ const Films = () => {
                             onClick={() => handleMovieClick(movie.id)} // Add this line
                             style={{ cursor: 'pointer' }} // Add pointer cursor for clarity
                         >
-                            <img src={`http://localhost:8080/uploads/posters/${movie.poster}`} alt={movie.title} className="movie-poster" />
+                            <img src={`${movie.poster}`} alt={movie.title} className="movie-poster" />
                             <div className="movie-info">
                                 <h2 className="movie-title">{movie.name}</h2>
                                 <p className="movie-details">{movie.year} | {movie.rate}</p>

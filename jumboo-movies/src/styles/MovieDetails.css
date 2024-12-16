@@ -2,15 +2,20 @@
     display: flex;
     align-items: flex-start;
     padding: 20px;
+    flex-wrap: wrap; /* Ensure it adapts to smaller screens */
 }
 
 .movie-details-poster {
-    max-width: 300px;
+    width: 100%; /* Ensure it scales responsively */
+    max-width: 300px; /* Maintain a reasonable maximum width */
+    max-height: 450px; /* Prevent the poster from being too tall */
+    object-fit: cover; /* Maintain aspect ratio and crop if necessary */
     border-radius: 10px;
     margin-right: 20px;
 }
 
 .movie-details-info {
+    flex: 1; /* Allow the info section to take the remaining space */
     max-width: 600px;
 }
 

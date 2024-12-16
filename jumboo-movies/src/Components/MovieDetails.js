@@ -212,6 +212,7 @@ const MovieDetails = () => {
             <p>{movie.description}</p>
             <p>Year: {movie.year}</p>
             <p>Rating: {movie.rate}</p>
+            <p>Director: {movie.director.name}</p>
             <p>Genres: {movie.genres.join(', ')}</p>
 
             <h2>Cast</h2>
@@ -220,6 +221,32 @@ const MovieDetails = () => {
                     <li key={actor.id}>{actor.name}</li>
                 ))}
             </ul>
+
+            <h2>Awards</h2>
+            {movie.awards && movie.awards.length > 0 ? (
+                <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+                    <thead>
+                        <tr>
+                            <th style={{ border: '1px solid black', padding: '8px' }}>Year</th>
+                            <th style={{ border: '1px solid black', padding: '8px' }}>Name</th>
+                            <th style={{ border: '1px solid black', padding: '8px' }}>Type</th>
+                            <th style={{ border: '1px solid black', padding: '8px' }}>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {movie.awards.map((award, index) => (
+                            <tr key={index}>
+                                <td style={{ border: '1px solid black', padding: '8px' }}>{award.year}</td>
+                                <td style={{ border: '1px solid black', padding: '8px' }}>{award.name}</td>
+                                <td style={{ border: '1px solid black', padding: '8px' }}>{award.awardType}</td>
+                                <td style={{ border: '1px solid black', padding: '8px' }}>{award.awardDescription}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No awards available.</p>
+            )}
 
             <h2>Reviews</h2>
             <ul>
